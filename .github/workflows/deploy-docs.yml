@@ -4,8 +4,10 @@
 # Auth is handled at the edge by the Lambda@Edge Keycloak gateway on
 # all of /developer/*; no per-spoke auth config is needed.
 #
-# Runs only for v* tags of this repository (also when dispatched by hand, which
-# must name a tag). AWS access is through GitHub OIDC: the spoke role trusts
+# Runs only for v* tags of this repository, and for docs-refresh/* tags (the
+# theme refresh: released docs content with a newer theme, made by the
+# vantage-docusaurus-theme spoke-theme-update workflow, which dispatches this
+# workflow on the tag). A hand dispatch must name one of those tags. AWS access is through GitHub OIDC: the spoke role trusts
 # only this repository's immutable subject and writes only its own prefix.
 #
 # Required repo variables:
@@ -32,7 +34,7 @@ concurrency:
 # narrow that, set SELF_HOSTED_RUNS_ON to a runs-on value in JSON.
 jobs:
   deploy:
-    if: github.repository_id == 964113457 && startsWith(github.ref, 'refs/tags/v')
+    if: github.repository_id == 964113457 && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/docs-refresh/'))
     runs-on: ${{ vars.USE_SELF_HOSTED_RUNNERS == 'true' && fromJSON(vars.SELF_HOSTED_RUNS_ON || '{"group":"vantage-eng","labels":["X64"]}') || 'ubuntu-26.04' }}
     permissions:
       id-token: write
